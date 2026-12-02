@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Day 1 To-Do</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+        background: #0c0f0a;
+        color: #e8ecdf;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+      input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #333;
+        background: #171c11;
+        color: #e8ecdf;
+      }
+      button {
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 8px;
+        background: #a3e635;
+        color: #141a08;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        margin-top: 8px;
+        background: #171c11;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      li.done span {
+        text-decoration: line-through;
+        opacity: 0.55;
+      }
+      li button {
+        background: transparent;
+        color: #f5b83d;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>My tasks</h1>
+    <div class="row">
+      <input id="taskInput" placeholder="What needs doing?" />
+      <button id="addBtn">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+
+    <script>
+      const input = document.getElementById("taskInput");
+      const addBtn = document.getElementById("addBtn");
+      const list = document.getElementById("taskList");
+
+      function addTask() {
+        const text = input.value.trim();
+        if (text === "") return;
+
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = text;
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.addEventListener("click", function (event) {
+          event.stopPropagation();
+          li.remove();
+        });
+
+        li.addEventListener("click", function () {
+          li.classList.toggle("done");
+        });
+
+        li.appendChild(span);
+        li.appendChild(del);
+        list.appendChild(li);
+        input.value = "";
+        input.focus();
+      }
+
+      addBtn.addEventListener("click", addTask);
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") addTask();
+      });
+    </script>
+  </body>
+</html>
