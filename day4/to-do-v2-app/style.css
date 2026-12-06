@@ -1,0 +1,68 @@
+body {
+  font-family: system-ui, sans-serif;
+  background: #fdf3ec;
+  margin: 0;
+  padding: 24px;
+}
+
+.app {
+  max-width: 480px;
+  margin: 32px auto;
+  background: white;
+  padding: 24px;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(30, 36, 48, 0.12);
+}
+
+.sub {
+  color: #7a7264;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 2px solid #e8e0d0;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+button {
+  background: #2466a4;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#taskList {
+  list-style: none;
+  padding: 0;
+}
+
+#taskList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid #f0e9db;
+}
+
+#taskList li.done span {
+  text-decoration: line-through;
+  color: #7a7264;
+}
+
+.deleteBtn {
+  margin-left: auto;
+  background: #e10d0d;
+  padding: 6px 10px;
+  font-size: 13px;
+}
