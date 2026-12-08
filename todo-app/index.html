@@ -74,12 +74,25 @@
       const input = document.getElementById("taskInput");
       const addBtn = document.getElementById("addBtn");
       const list = document.getElementById("taskList");
+      const KEY = "mahek-tasks-day1";
 
-      function addTask() {
-        const text = input.value.trim();
-        if (text === "") return;
+      // SAVE — read the rows, put JSON in the box
+      function saveTasks() {
+        const tasks = [];
+        list.querySelectorAll("li").forEach(function (li) {
+          tasks.push({
+            text: li.querySelector("span").textContent,
+            done: li.classList.contains("done"),
+          });
+        });
+        localStorage.setItem(KEY, JSON.stringify(tasks));
+      }
 
+      // BUILD — one row, shared by Add and by load
+      function makeTask(text, done) {
         const li = document.createElement("li");
+        if (done) li.classList.add("done");
+
         const span = document.createElement("span");
         span.textContent = text;
 
@@ -88,23 +101,42 @@
         del.addEventListener("click", function (event) {
           event.stopPropagation();
           li.remove();
+          saveTasks();
         });
 
         li.addEventListener("click", function () {
           li.classList.toggle("done");
+          saveTasks();
         });
 
         li.appendChild(span);
         li.appendChild(del);
         list.appendChild(li);
+      }
+
+      function addTask() {
+        const text = input.value.trim();
+        if (text === "") return;
+        makeTask(text, false);
+        saveTasks();
         input.value = "";
         input.focus();
+      }
+
+      // LOAD — take JSON out, rebuild the rows
+      function loadTasks() {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+        saved.forEach(function (t) {
+          makeTask(t.text, t.done);
+        });
       }
 
       addBtn.addEventListener("click", addTask);
       input.addEventListener("keydown", function (event) {
         if (event.key === "Enter") addTask();
       });
+
+      loadTasks();
     </script>
   </body>
 </html>
