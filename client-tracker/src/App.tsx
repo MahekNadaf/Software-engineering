@@ -13,6 +13,9 @@ function App() {
   const total = clients
     .filter((c) => !c.paid)
     .reduce((sum, c) => sum + c.amount, 0);
+  function deleteClient(nameToDelete: string) {
+    setClients(clients.filter((c) => c.name !== nameToDelete));
+  }
   return (
     <div className="app">
       <h1>Client Invoice Tracker</h1>
@@ -51,6 +54,7 @@ function App() {
             <span>{c.name}</span>
             <span>₹{c.amount}</span>
             <span>{c.paid ? "Paid" : "Pending"}</span>
+            <button onClick={() => deleteClient(c.name)}>Delete</button>
           </li>
         ))}
       </ul>
