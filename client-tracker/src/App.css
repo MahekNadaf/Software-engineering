@@ -8,6 +8,8 @@
 
 .app h1 {
   margin-bottom: 4px;
+  line-height: 1.2;
+  font-size: 32px;
 }
 .app h2 {
   color: #b45309;
