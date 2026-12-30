@@ -50,7 +50,9 @@ function App() {
   const criticalCount = alerts.filter((a) => a.severity === "critical").length;
   const highCount = alerts.filter((a) => a.severity === "high").length;
   const reviewedCount = alerts.filter((a) => a.reviewed).length;
-
+  const mediumCount = alerts.filter((a) => a.severity === "medium").length;
+  const lowCount = alerts.filter((a) => a.severity === "low").length;
+  const maxCount = Math.max(criticalCount, highCount, mediumCount, lowCount, 1);
   function markReviewed(id: number) {
     fetch(`http://localhost:4000/alerts/${id}/reviewed`, { method: "PATCH" })
       .then((res) => res.json())
@@ -90,7 +92,13 @@ function App() {
         setNewTitle("");
       });
   }
-
+  function deleteAlert(id: number) {
+    fetch(`http://localhost:4000/alerts/${id}`, { method: "DELETE" }).then(
+      () => {
+        setAlerts(alerts.filter((a) => a.id !== id));
+      },
+    );
+  }
   return (
     <div className="app">
       <header className="hero">
@@ -103,7 +111,49 @@ function App() {
         {alerts.length} alerts · {criticalCount} critical · {highCount} high ·{" "}
         {reviewedCount} reviewed
       </h2>
-
+      <section className="chart-card">
+        <h3>Alerts by severity</h3>
+        <div className="bar-row">
+          <span>Critical</span>
+          <div className="bar-track">
+            <div
+              className="bar critical"
+              style={{ width: `${(criticalCount / maxCount) * 100}%` }}
+            />
+          </div>
+          <strong>{criticalCount}</strong>
+        </div>
+        <div className="bar-row">
+          <span>High</span>
+          <div className="bar-track">
+            <div
+              className="bar high"
+              style={{ width: `${(highCount / maxCount) * 100}%` }}
+            />
+          </div>
+          <strong>{highCount}</strong>
+        </div>
+        <div className="bar-row">
+          <span>Medium</span>
+          <div className="bar-track">
+            <div
+              className="bar medium"
+              style={{ width: `${(mediumCount / maxCount) * 100}%` }}
+            />
+          </div>
+          <strong>{mediumCount}</strong>
+        </div>
+        <div className="bar-row">
+          <span>Low</span>
+          <div className="bar-track">
+            <div
+              className="bar low"
+              style={{ width: `${(lowCount / maxCount) * 100}%` }}
+            />
+          </div>
+          <strong>{lowCount}</strong>
+        </div>
+      </section>
       <input
         className="search"
         placeholder="Search alerts..."
@@ -177,6 +227,7 @@ function App() {
             <button onClick={() => markReviewed(a.id)}>
               {a.reviewed ? "Reviewed" : "Mark reviewed"}
             </button>
+            <button onClick={() => deleteAlert(a.id)}>Delete</button>
           </li>
         ))}
       </ul>

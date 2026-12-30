@@ -70,6 +70,17 @@ Time: ${alert.time}`;
     await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
   }
 
+  app.delete("/alerts/:id", async (req, res) => {
+    const id = Number(req.params.id);
+    const result = await pool.query(
+      "DELETE FROM alerts WHERE id = $1 RETURNING *",
+      [id],
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Alert not found" });
+    }
+    res.json({ deleted: result.rows[0] });
+  });
   const summary =
     data.candidates?.[0]?.content?.parts?.[0]?.text ||
     "AI summary unavailable right now. Please try again in a minute.";
