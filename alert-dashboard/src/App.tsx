@@ -17,6 +17,10 @@ function App() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState<Alert | null>(null);
+  const [aiSummary, setAiSummary] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newSeverity, setNewSeverity] = useState("medium");
 
   useEffect(() => {
     fetch("http://localhost:4000/alerts")
@@ -55,6 +59,38 @@ function App() {
       });
   }
 
+  function getAiSummary(alert: Alert) {
+    setSelected(alert);
+    setAiSummary("");
+    setAiLoading(true);
+    fetch(`http://localhost:4000/alerts/${alert.id}/summary`, {
+      method: "POST",
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setAiSummary(data.summary);
+        setAiLoading(false);
+      })
+      .catch(() => {
+        setAiSummary("Could not reach AI summary. Is backend running?");
+        setAiLoading(false);
+      });
+  }
+
+  function addAlert() {
+    if (!newTitle.trim()) return;
+    fetch("http://localhost:4000/alerts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: newTitle, severity: newSeverity }),
+    })
+      .then((res) => res.json())
+      .then((created) => {
+        setAlerts([...alerts, created]);
+        setNewTitle("");
+      });
+  }
+
   return (
     <div className="app">
       <header className="hero">
@@ -83,6 +119,24 @@ function App() {
         <button onClick={() => setFilter("low")}>Low</button>
       </div>
 
+      <div className="add-form">
+        <input
+          placeholder="New alert title..."
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+        />
+        <select
+          value={newSeverity}
+          onChange={(e) => setNewSeverity(e.target.value)}
+        >
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button onClick={addAlert}>Add alert</button>
+      </div>
+
       {loading && <p>Loading alerts from server...</p>}
 
       {!loading && alerts.length === 0 && (
@@ -94,19 +148,8 @@ function App() {
 
       {selected && (
         <section className="summary-panel">
-          <h3>{selected.title}</h3>
-          <p>
-            This is a {selected.severity} severity alert from {selected.source},
-            seen {selected.count} times, {selected.time}.
-            {selected.severity === "critical" &&
-              " Handle this first — it may be a real attack."}
-            {selected.severity === "high" &&
-              " Investigate today — repeated activity can mean someone is probing."}
-            {selected.severity === "medium" &&
-              " Check when you can — unusual, but not urgent yet."}
-            {selected.severity === "low" &&
-              " Low risk — review in routine checks."}
-          </p>
+          <h3>AI Summary — {selected.title}</h3>
+          {aiLoading ? <p>AI is thinking...</p> : <p>{aiSummary}</p>}
           <button onClick={() => setSelected(null)}>Close</button>
         </section>
       )}
@@ -120,7 +163,7 @@ function App() {
             <span className="rank">{index + 1}</span>
             <span>
               <strong
-                onClick={() => setSelected(a)}
+                onClick={() => getAiSummary(a)}
                 style={{ cursor: "pointer" }}
               >
                 {a.title}
